@@ -1,0 +1,20 @@
+name: Mistral Vibe PR Review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: mistral-vibe-review-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  mistral-review:
+    name: Mistral Vibe review
+    uses: matt1111-hash/mistral-review-workflows/.github/workflows/mistral-review.yml@a507e3c5a138371188db6ecbe6420115d38dae5b
+    secrets:
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
