@@ -47,7 +47,10 @@ jobs:
         run: npx playwright install --with-deps chromium webkit
 
       - name: E2E
-        run: npx playwright test
+        # Csak a validált böngészők futnak CI-ben. A webkit a GitHub runneren
+        # instabil volt (2026-12-22-i vizsgálat: vándorló timeoutok, miközben
+        # lokálisan 16/16 zöld) — lokálisan továbbra is futtatható.
+        run: npx playwright test --project=chromium --project=mobile-chrome
 
       - name: Upload E2E failure artifacts
         if: failure()

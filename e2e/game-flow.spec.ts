@@ -93,7 +93,7 @@ test('double down doubles the bet and resolves to win', async ({ page }) => {
     (document.querySelector('[data-testid="action-double"]') as HTMLElement)?.click();
   });
 
-  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 30000 });
+  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 15000 });
 });
 
 test('split creates two hands and both win when dealer busts', async ({ page }) => {
@@ -116,8 +116,8 @@ test('split creates two hands and both win when dealer busts', async ({ page }) 
   await page.waitForTimeout(300);
   await forceClick(page.getByTestId('action-stand'));
 
-  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 30000 });
-  await expect(page.getByTestId('game-result-badge-1')).toHaveText('WIN', { timeout: 30000 });
+  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 15000 });
+  await expect(page.getByTestId('game-result-badge-1')).toHaveText('WIN', { timeout: 15000 });
 });
 
 test('insurance buy protects against dealer blackjack', async ({ page }) => {
@@ -151,7 +151,7 @@ test('insurance decline allows continued play', async ({ page }) => {
   await page.waitForTimeout(300);
   await forceClick(page.getByTestId('action-stand'));
 
-  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 30000 });
+  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 15000 });
 });
 
 test('full round cycle: deal → finish → new round → deal again', async ({ page }) => {
@@ -173,7 +173,7 @@ test('full round cycle: deal → finish → new round → deal again', async ({ 
   await page.getByTestId('bet-chip-100').click();
   await page.getByTestId('deal-button').click();
   await forceClick(page.getByTestId('action-stand'));
-  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 30000 });
+  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 15000 });
 
   // New round — back to betting state
   await forceClick(page.getByTestId('new-round-button'));
@@ -183,5 +183,5 @@ test('full round cycle: deal → finish → new round → deal again', async ({ 
   await page.getByTestId('bet-chip-100').click();
   await page.getByTestId('deal-button').click();
   await forceClick(page.getByTestId('action-stand'));
-  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 30000 });
+  await expect(page.getByTestId('game-result-badge-0')).toHaveText('WIN', { timeout: 15000 });
 });
