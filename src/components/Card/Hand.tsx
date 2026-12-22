@@ -56,8 +56,8 @@ export function Hand({ cards, owner, className = '', flipHole = false, liftHole 
               top: `calc(var(--hand-rise) * ${rise})`,
               zIndex: index,
             }}
-            initial={{ x: origin.x, y: origin.y, rotate: origin.rotate, scale: 1.14, opacity: 0 }}
-            animate={{ x: 0, y: 0, rotate: restRotation(owner, index), scale: 1, opacity: 1 }}
+            initial={{ x: origin.x, y: origin.y, rotate: origin.rotate, rotateX: 16, scale: 1.14, opacity: 0 }}
+            animate={{ x: 0, y: 0, rotate: restRotation(owner, index), rotateX: 0, scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 230, damping: 27, mass: 0.85 }}
           >
             <div className={`hand__lift ${isHole && liftHole ? 'hand__lift--up' : ''}`}>
