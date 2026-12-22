@@ -1,0 +1,86 @@
+/* TITO-ticket: kinyomtatott kifizetési szelvény — terminál-papír look. */
+.cashout__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 230;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 4, 3, 0.62);
+  animation: tito-fade 0.2s ease;
+}
+
+@keyframes tito-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tito-ticket {
+  position: relative;
+  width: 210px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #fbf6ea, #f0e8d5);
+  color: #241a0d;
+  border-radius: 4px;
+  font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.65;
+  text-align: center;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(36, 26, 13, 0.15);
+  display: flex;
+  flex-direction: column;
+  animation: tito-print 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.1);
+  transform-origin: 50% 100%;
+}
+
+@keyframes tito-print {
+  from {
+    transform: scaleY(0.05) translateY(60px);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+
+.tito-ticket__star {
+  letter-spacing: 0.12em;
+  font-size: 12px;
+}
+
+.tito-ticket__dash {
+  border-top: 1px dashed #8a7a58;
+  margin: 5px 0;
+}
+
+.tito-ticket__row b {
+  font-size: 13px;
+}
+
+.tito-ticket__thanks {
+  letter-spacing: 0.06em;
+  font-size: 10px;
+}
+
+.tito-ticket__close {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  color: #241a0d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tito-ticket,
+  .cashout__backdrop {
+    animation: none;
+  }
+}

@@ -133,3 +133,59 @@ describe('TableConsole', () => {
     expect(screen.getByTestId('speed-toggle')).toHaveTextContent('LIVE PACE');
   });
 });
+
+describe('TableConsole — fény-sáv és szoba-választó', () => {
+  afterEach(cleanup);
+
+  it('osztás közben NO MORE BETS fény-sáv gyullad', () => {
+    renderConsole('playing', { ready: false });
+    expect(screen.getByText('NO MORE BETS')).toBeInTheDocument();
+  });
+
+  it('tétvételkor PLACE YOUR BETS, sötétben', () => {
+    renderConsole('betting', { ready: true });
+    expect(screen.getByText('PLACE YOUR BETS')).toBeInTheDocument();
+  });
+
+  it('szoba-választó chip megjelenik, ha a pult kap ciklus-handlert', () => {
+    const onCycleRoomTheme = vi.fn();
+    const h = handlers();
+    const settings = {
+      session: EMPTY_SESSION,
+      coachEnabled: true,
+      coachAccuracy: 80,
+      coachDecisions: 5,
+      onToggleCoach: vi.fn(),
+      speed: 'live' as const,
+      onToggleSpeed: vi.fn(),
+      voiceEnabled: true,
+      onToggleVoice: vi.fn(),
+      roomThemeLabel: 'MONTE CARLO',
+      onCycleRoomTheme,
+    };
+    render(
+      <TableConsole
+        phase="betting"
+        balance={5000}
+        betOnTable={100}
+        currentBet={100}
+        lastBet={100}
+        ready
+        canDouble={false}
+        canSplit={false}
+        handStanding={false}
+        handlers={h}
+        settings={settings}
+      />,
+    );
+    const toggle = screen.getByTestId('room-toggle');
+    expect(toggle).toHaveTextContent('ROOM · MONTE CARLO');
+    fireEvent.click(toggle);
+    expect(onCycleRoomTheme).toHaveBeenCalledTimes(1);
+  });
+
+  it('szoba-handler nélkül nincs szoba-chip', () => {
+    renderConsole('betting');
+    expect(screen.queryByTestId('room-toggle')).toBeNull();
+  });
+});

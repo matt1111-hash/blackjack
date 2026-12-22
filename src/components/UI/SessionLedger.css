@@ -1,0 +1,114 @@
+/* Session-főkönyv: kör-napló pontok + nettó + sparkline + comps-mérő. */
+.session-ledger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 4px 8px;
+  border: 1px solid var(--brass-line);
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.25);
+  max-width: 320px;
+}
+
+.session-ledger__dots {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.session-ledger__mark {
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.session-ledger__mark--W {
+  background: var(--win-600);
+  color: #04140a;
+}
+
+.session-ledger__mark--L {
+  background: var(--lose-600);
+  color: #fff;
+}
+
+.session-ledger__mark--P {
+  background: var(--push-500);
+  color: #241d02;
+}
+
+.session-ledger__mark--B {
+  background: linear-gradient(180deg, var(--gold-300), var(--gold-600));
+  color: #1a1206;
+}
+
+.session-ledger__figures {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.session-ledger__net {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.session-ledger__net--up {
+  color: var(--win-400);
+}
+
+.session-ledger__net--down {
+  color: var(--lose-500);
+}
+
+.session-ledger__spark {
+  width: 64px;
+  height: 14px;
+}
+
+.session-ledger__spark polyline {
+  fill: none;
+  stroke: var(--brass-300);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.session-ledger__comps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.session-ledger__tier {
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  color: var(--brass-500);
+  font-weight: 700;
+}
+
+.session-ledger__bar {
+  width: 54px;
+  height: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--brass-line);
+  background: rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.session-ledger__fill {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brass-700), var(--brass-300));
+  transition: width 0.6s ease;
+}

@@ -194,3 +194,13 @@
     gap: 6px;
   }
 }
+
+/* Fény-sáv (07): a pult teteje fölött lógó fizikai tábla — abszolút pozíció,
+   nem része a gridnek, nem tolja el a bank/pult/beállítás hármasokat. */
+.table-console .light-bar {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+}

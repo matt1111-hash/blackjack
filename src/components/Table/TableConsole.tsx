@@ -1,12 +1,17 @@
 import type { ChipValue, GamePhase } from '../../types';
+import type { RoundLedgerState } from '../../hooks/useRoundLedger';
 import type { SessionSummary } from '../../hooks/useSessionStats';
 import type { TableSpeed } from '../../hooks/useTableSpeed';
 import { ActionButtons } from '../UI/ActionButtons';
 import { Balance } from '../UI/Balance';
 import { BetControls } from '../UI/BetControls';
+import { CashOutTicket } from '../UI/CashOutTicket';
 import { ChipSelector } from '../UI/ChipSelector';
+import { LightBar } from '../UI/LightBar';
+import { SessionLedger } from '../UI/SessionLedger';
 import { SessionStats } from '../UI/SessionStats';
 import { SoundSettings } from '../UI/SoundSettings';
+import { StrategyCard } from '../UI/StrategyCard';
 import './TableConsole.css';
 
 export interface ConsoleHandlers {
@@ -33,6 +38,14 @@ export interface ConsoleSettings {
   onToggleSpeed: () => void;
   voiceEnabled: boolean;
   onToggleVoice: () => void;
+  /** Szoba-választó (14) — opcionális, a pult így önállóan is renderelhető tesztben. */
+  roomThemeLabel?: string;
+  onCycleRoomTheme?: () => void;
+  /** Session-főkönyv (kör-napló, bankroll, comps) — opcionális. */
+  ledger?: RoundLedgerState;
+  /** Szabálykártya (basic strategy) — opcionális. */
+  cardOpen?: boolean;
+  onToggleCard?: () => void;
 }
 
 interface TableConsoleProps {
@@ -114,10 +127,11 @@ function MainControls({ phase, balance, currentBet, lastBet, ready, canDouble, c
  * Egyetlen egyenleg-forrás a képernyőn.
  */
 export function TableConsole(props: TableConsoleProps) {
-  const { balance, betOnTable, settings } = props;
+  const { balance, betOnTable, phase, ready, settings } = props;
 
   return (
     <footer className="table-console">
+      <LightBar phase={phase} dealing={!ready && phase !== 'betting'} />
       <div className="table-console__bank">
         <Balance balance={balance} />
         <div className="table-console__readout">
@@ -133,6 +147,7 @@ export function TableConsole(props: TableConsoleProps) {
       </div>
 
       <div className="table-console__meta">
+        {settings.ledger && <SessionLedger ledger={settings.ledger} />}
         <SessionStats summary={settings.session} />
         <div className="table-console__toggles">
           <button
@@ -152,8 +167,33 @@ export function TableConsole(props: TableConsoleProps) {
           >
             {settings.speed === 'live' ? 'LIVE PACE' : 'FAST PACE'}
           </button>
+          {settings.onCycleRoomTheme && (
+            <button
+              className="console-chip console-chip--on"
+              onClick={settings.onCycleRoomTheme}
+              title="Room theme and acoustics"
+              data-testid="room-toggle"
+            >
+              ROOM · {settings.roomThemeLabel}
+            </button>
+          )}
+          {settings.onToggleCard && (
+            <button
+              className={`console-chip ${settings.cardOpen ? 'console-chip--on' : ''}`}
+              onClick={settings.onToggleCard}
+              aria-pressed={settings.cardOpen}
+              title="Basic strategy card"
+              data-testid="strategy-toggle"
+            >
+              CARD
+            </button>
+          )}
+          <CashOutTicket balance={balance} />
         </div>
         <SoundSettings voiceEnabled={settings.voiceEnabled} onToggleVoice={settings.onToggleVoice} />
+        {settings.onToggleCard && (
+          <StrategyCard open={Boolean(settings.cardOpen)} onClose={settings.onToggleCard} />
+        )}
       </div>
     </footer>
   );

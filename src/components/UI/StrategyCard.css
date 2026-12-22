@@ -1,0 +1,188 @@
+/* Zseb-szabálykártya: laminált, krém színű wallet-card a teljes charttal. */
+.strategy-card {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 4, 3, 0.62);
+  animation: strategy-fade 0.2s ease;
+}
+
+@keyframes strategy-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.strategy-card__panel {
+  width: min(600px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  background: linear-gradient(175deg, #faf3e3 0%, #f2e7d0 100%);
+  color: #241a0d;
+  border-radius: 12px;
+  border: 1px solid #c9b98f;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  padding: 14px 16px 12px;
+  box-sizing: border-box;
+  animation: strategy-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-origin: 50% 90%;
+}
+
+@keyframes strategy-pop {
+  from {
+    transform: scale(0.9) translateY(14px);
+    opacity: 0;
+  }
+}
+
+.strategy-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-bottom: 2px solid #241a0d;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.strategy-card__title {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 17px;
+  letter-spacing: 0.08em;
+}
+
+.strategy-card__rules {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #6b5a3a;
+  flex: 1;
+}
+
+.strategy-card__close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  color: #241a0d;
+  padding: 0 2px;
+}
+
+.strategy-card__section {
+  margin-bottom: 10px;
+}
+
+.strategy-card__section-title {
+  margin: 0 0 4px;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  color: #6b5a3a;
+}
+
+.strategy-card__row {
+  display: grid;
+  grid-template-columns: 44px repeat(10, 1fr);
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+.strategy-card__label,
+.strategy-card__head {
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.strategy-card__row--head .strategy-card__head {
+  color: #6b5a3a;
+  letter-spacing: 0.05em;
+}
+
+.strategy-card__cell {
+  font-size: 10px;
+  font-weight: 800;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.strategy-card__cell--H {
+  background: #cfe8d6;
+  color: #14532d;
+}
+
+.strategy-card__cell--S {
+  background: #f3d1d1;
+  color: #7f1d1d;
+}
+
+.strategy-card__cell--D,
+.strategy-card__cell--X {
+  background: #d3e3f4;
+  color: #1e3a8a;
+}
+
+.strategy-card__cell--P {
+  background: #e4d9f2;
+  color: #5b21b6;
+}
+
+.strategy-card__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px dashed #b7a67c;
+  padding-top: 7px;
+  flex-wrap: wrap;
+}
+
+.strategy-card__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  color: #4a3c22;
+  flex-wrap: wrap;
+}
+
+.strategy-card__legend b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 14px;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
+.strategy-card__note {
+  font-size: 9px;
+  font-style: italic;
+  color: #6b5a3a;
+}
+
+@media (max-width: 540px) {
+  .strategy-card__panel {
+    padding: 10px;
+  }
+
+  .strategy-card__row {
+    grid-template-columns: 34px repeat(10, 1fr);
+  }
+
+  .strategy-card__label,
+  .strategy-card__head,
+  .strategy-card__cell {
+    font-size: 8px;
+  }
+}

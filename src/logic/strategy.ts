@@ -10,7 +10,7 @@ export interface DecisionOptions {
 }
 
 /** Chart-kód: H=hit, S=stand, D=double (különben hit), X=double (különben stand), P=split. */
-type ChartCode = 'H' | 'S' | 'D' | 'X' | 'P';
+export type ChartCode = 'H' | 'S' | 'D' | 'X' | 'P';
 
 /** Osztó felfordított lapjának értéke 2..11 (ász = 11). */
 function upcardValue(card: Card): number {
@@ -22,7 +22,7 @@ function inRange(value: number, from: number, to: number): boolean {
 }
 
 /** Kemény kéz: 6 pakli, S17 (az osztó soft 17-en megáll), surrender nélkül. */
-function hardCode(total: number, up: number): ChartCode {
+export function hardCode(total: number, up: number): ChartCode {
   if (total <= 8) return 'H';
   if (total === 9) return inRange(up, 3, 6) ? 'D' : 'H';
   if (total === 10) return inRange(up, 2, 9) ? 'D' : 'H';
@@ -33,7 +33,7 @@ function hardCode(total: number, up: number): ChartCode {
 }
 
 /** Puha kéz (ász 11-ként számolva): A2..A9. */
-function softCode(total: number, up: number): ChartCode {
+export function softCode(total: number, up: number): ChartCode {
   if (total <= 14) return inRange(up, 5, 6) ? 'D' : 'H';
   if (total <= 16) return inRange(up, 4, 6) ? 'D' : 'H';
   if (total === 17) return inRange(up, 3, 6) ? 'D' : 'H';
@@ -45,7 +45,7 @@ function softCode(total: number, up: number): ChartCode {
 }
 
 /** Pár (azonos rang), double after split engedélyezve. */
-function pairCode(pairValue: number, up: number): ChartCode | null {
+export function pairCode(pairValue: number, up: number): ChartCode | null {
   switch (pairValue) {
     case 11:
     case 8:
