@@ -13,6 +13,8 @@ export interface DealerCommentaryInputs {
   holeRevealed: boolean;
   dealerVisible: number;
   reshuffled: boolean;
+  /** Igaz, ha a felfedés-koreográfia lefutott — előtte az eredmény nem szivároghat ki. */
+  choreographyDone: boolean;
   /** A közös mester-mute (Q-01): némítva az osztó sem beszél. */
   muted: boolean;
 }
@@ -26,19 +28,22 @@ export function useDealerCommentary({
   holeRevealed,
   dealerVisible,
   reshuffled,
+  choreographyDone,
   muted,
 }: DealerCommentaryInputs) {
   const context = useMemo(
     () => ({
       phase,
-      roundResult: roundResults?.[0]?.result ?? null,
-      dealerBusted: dealerHand.isBusted,
+      // Az eredmény és a bust csak a felfedés után derülhet ki — a store a
+      // koreográfiát megelőzve, szinkronban véglegesíti a kört.
+      roundResult: choreographyDone ? roundResults?.[0]?.result ?? null : null,
+      dealerBusted: choreographyDone && dealerHand.isBusted,
       playerBusted: playerHands[0]?.isBusted ?? false,
       playerBlackjack: playerHands[0]?.isBlackjack ?? false,
       dealerValue: holeRevealed ? calculateHandValue(dealerHand.cards.slice(0, dealerVisible)) : null,
       reshuffled,
     }),
-    [phase, roundResults, dealerHand, playerHands, holeRevealed, dealerVisible, reshuffled],
+    [phase, roundResults, dealerHand, playerHands, holeRevealed, dealerVisible, reshuffled, choreographyDone],
   );
 
   const lineKey = resolveDealerLineKey(context);

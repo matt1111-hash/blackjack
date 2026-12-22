@@ -145,6 +145,7 @@ export function BlackjackTable() {
     holeRevealed: director.holeRevealed,
     dealerVisible: director.dealerVisible,
     reshuffled: actions.reshuffled,
+    choreographyDone,
     muted: sounds.isMuted ?? false,
   });
   const speaking = useSpeechPulse(dealer.line);
