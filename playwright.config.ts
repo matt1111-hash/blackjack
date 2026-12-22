@@ -5,6 +5,11 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: 'list',
+  // A CI runneren a webkit 2–3× lassabb a chromiumnál (szoftveres renderelés,
+  // terhelés alatt 6–16 s/teszt) — a időkeretek ehhez igazodnak. Az assert-ek
+  // változatlanok, csak a várakozási költségvetés nő.
+  timeout: 60000,
+  expect: { timeout: 15000 },
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'on-first-retry',
