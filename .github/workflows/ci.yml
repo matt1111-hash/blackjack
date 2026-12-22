@@ -44,7 +44,9 @@ jobs:
         run: npm run build
 
       - name: Install Playwright
-        run: npx playwright install --with-deps chromium webkit
+        # Csak chromium: a webkit kikerült a CI-ból, és a --with-deps apt-lépése
+        # a runneren többször is elakadt (2026-12-22).
+        run: npx playwright install --with-deps chromium
 
       - name: E2E
         # Csak a validált böngészők futnak CI-ben. A webkit a GitHub runneren
