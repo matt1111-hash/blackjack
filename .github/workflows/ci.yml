@@ -14,7 +14,9 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # ubuntu-latest 2026. október óta 26.04 — a Playwright 1.58.2 azt nem
+    # támogatja („does not support chromium on ubuntu26.04-x64”), ezért rögzítve.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
