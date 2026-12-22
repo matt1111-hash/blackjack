@@ -3,7 +3,9 @@
 **Dátum:** 2026-09-06
 **Agent:** ZCode (GLM-5.3)
 **Bázis commit:** `818fcaa` (main)
-**Állapot:** MINDEN fázis + a három jóváhagyott bővítés (CLEAR, ambience, TTS) implementálva, minden kapu zöld — commitra vár (emberi döntés, GIT_WORKFLOW.md szerint).
+**Állapot:** MINDEN fázis + a három jóváhagyott bővítés (CLEAR, ambience, TTS) implementálva, minden kapu zöld — commitra várt (emberi döntés, GIT_WORKFLOW.md szerint).
+
+> **Frissítés (2026-11-13, átvétel):** a live-casino kör **commitolva** (`ea19f6e` kód, `9047bfe` docs/átadó, `29bfd41` audit-takarítás, `04cdd83` deps, `1a01680` koncepció). A worktree-ben a live-casino körön kívül csak a régi `PRODUCTION_MANDATE.md` volt módosított + 4 untracked fájl/mappa; ehhez jött ez a két doksifikálás. A lenti „commitra vár” állapotok történelmi rekordok. Aktuális ellenőrzés: gate PASS (325 teszt, 97,08% lines / 97,87% functions), a 4174-es preview betölt (0 console hiba); e2e/mérés a sandboxban nem futtatható (nincs bundle-ölt Chromium, worker `SIGABRT`).
 
 ---
 
@@ -85,7 +87,7 @@ Screenshotok: `docs/visual-live/` (desktop + mobil × betting/playing/finished).
 
 ## 5. Nyitott pontok az EMBER döntésére
 
-1. **Commit + push** — javasolt üzenetek lent. ⚠️ A worktree-ben a sessionem ELŐTTI módosítások is vannak (lásd 6. pont) — azok NEM az én munkám, külön kezeld őket.
+1. ✅ **Commit + push megtörtént** (2026-11-12): `ea19f6e` (kód) + `9047bfe` (docs/átadó) + `29bfd41` (audit-takarítás) + `04cdd83` (deps) + `1a01680` (koncepció). A lent javasolt 14-es bontás nem valósult meg; kód és docs külön commit lett.
 2. **`sudo npx playwright install-deps webkit`** — a webkit/mobile-webkit e2e profilok rendszerfüggőségei root-jogot kérnek; ezután `npx playwright test` teljes mátrix futtatható. (Jelszó kell, ezért nem futtattam.)
 3. ⚠️ **Port-ütközési csapda (játszva + e2e egyszerre)**: a desktop-launcher korábban a 4173-as porton futott — ez az e2e dev-szerver portja. A Playwright `reuseExistingServer` miatt a preview-t (VITE_E2E nélküli dist!) kapta el webszervernek → látszólagos tömeges e2e-halál. **Javítva: a launcher mostantól a 4174-es portot használja** (`scripts/launch_desktop.sh`, `BLACKJACK_PORT` felülírható). Ha mégis portütközés gyanúja van: `ss -tlnp | grep 4173`.
 4. **CLEAR gomb mindig látható** betting fázisban (tét nélkül letiltva) — a felhasználói visszajelzés alapján, így egyértelmű, hogy létezik.
@@ -117,12 +119,9 @@ docs: vizuális baseline screenshotok + mérőszkript (scripts/measure_live.mjs)
 
 ## 6. Worktree-állapot
 
-**Az én módosításaim:** minden `src/**` módosítás + új fájlok, `public/sounds/ambience.{ogg,mp3}`, `scripts/measure_live.mjs`, `docs/visual-live/` (6 PNG), ez a `HANDOFF.md`.
+**Aktuális worktree (2026-11-13):** `M PRODUCTION_MANDATE.md` (v2.3, a session előtti állapotból maradt, nem a live-casino munkája); `untracked`: `.claude/`, `.repowise/`, `.vscode/`, `docs/casino-prototype.html`.
 
-**NEM az enyém (session előtti állapot, érintetlenül hagytam):**
-`törölt`: GLM_PR.md, SECURITY.md, SEC_AUDIT.md, docs/audit/PROMPT*.md (6 db), docs/jules_report.md, jules_report.md;
-`módosított`: PRODUCTION_MANDATE.md;
-`untracked`: .claude/, .repowise/, .vscode/, GIT_WORKFLOW.md, LIVE_CASINO_PLAN.md, docs/audit/PROMPT1_MAP_2026-07-27/.
+A fenti 2026-09-06-i lista történelmi: a törlések és a `GIT_WORKFLOW.md`/`LIVE_CASINO_PLAN.md` commitolva (`29bfd41`, `9047bfe`).
 
 **Secret-scan a commit előtt** (AGENTS.md): a saját diffem kizárólag forráskód/CSS/docs — jelszó, kulcs, DSN nincs benne; akkor is fussa le a `git diff --staged` átellenőrzés.
 
@@ -154,9 +153,79 @@ VITE_E2E=1 npx vite --port 4199 &  node scripts/measure_live.mjs         # 12/12
 | Hang | **Q-01 javítva** (közös mute-store), terem-zengés (convolver), neurális osztó (Piper joe, CC0, 3 take, ismétlés nélkül) | `hooks/muteStore.ts`, `hooks/roomReverb.ts`, `hooks/voiceLines.ts`, `public/sounds/voice/*.en.[1-3].*` |
 
 **Ember döntésére vár:**
-1. Commit (javasolt: `ui: profi kaszinó-élmény — ülő-nézőpont, pult, osztó, zsetonok`, `feat(coach): basic strategy edző`, `fix(sound): közös mute-store (Q-01) + terem-zengés + neurális osztó-hang`).
+1. ✅ Commit megtörtént (`ea19f6e`, `9047bfe`).
 2. Chrome-ban a böngésző TTS-e szól (a `useDealerVoice.test.ts` „prefers TTS” spec szerint). Ha mindig a neurális hang kell: a spec módosítását jóvá kell hagyni.
 3. Örökölt CI-sorkorlát: `soundManager.ts` 300, `gameStore.ts` 298 (> 250).
 
 **Futtatás rendszer-Chrome-mal:** `VITE_E2E=1 npx vite --host 127.0.0.1 --port 4199 & PW_CHANNEL=chrome node scripts/measure_live.mjs`
 
+**2026-11-13-i átvételi ellenőrzés:** gate PASS (325 teszt, 97,08% lines / 97,87% functions), build OK; a 4174-es preview zöld (0 console hiba). Az e2e (16/16) és a `measure_live` (13/13) a sandboxban nem futtatható: nincs bundle-ölt Chromium, a rendszer-Chrome-os worker-crash (`signal=SIGABRT`, `EAGAIN`) miatt. Részletek: `learnings.md` 2026-11-13.
+
+
+---
+
+## 8. Élmény a határokig — 3. kör (2026-11-13, ZCode GLM-5.3)
+
+**Feladat:** Tibor: „a casino élményt fokozzuk a határokig”. A koncepció-tábla (`docs/casino-elmeny-otletek.html`) Top5 maradéka + a „részben” státuszú pontok lezárása.
+
+**Kapuk:** ESLint 0 · tsc 0 · **375/375 Vitest** (50 új) · `./quality_gate.sh` **PASS** — 97,37% lines / 96,46% functions · build OK (445,36 kB JS / 139,96 kB gzip).
+
+| # | Mi épült | Fájlok |
+|---|---|---|
+| 13 | Zseton-ív: keyframe-parabola (emelkedik→tetőző pont→koccan), pörgetés, landing-koccanás ~0,5 s-mal a dobás után | `Chip/BetStack.tsx`, `Table/useBlackjackActions.ts` (CHIP_LAND_MS) |
+| 14 | Négy szoba `[data-theme]` token-felülírással (main/monte/vegas/vip) + szobánkénti reverb-preset (ROOM_ACOUSTICS: seconds/wet/predelay/decay, élő váltás) + perzisztens ROOM választó a pulton | `styles/tokens.css`, `hooks/roomReverb.ts` (applyRoomAcoustics), `hooks/useRoomTheme.ts`, `Table/TableConsole.tsx` |
+| 01 | Porszemek a fénykúpban: canvas-réteg, hangulat-követő opacity (idle 0,32 → reveal 0,85), determinisztikus por-mező, DPR≤1,5, reduced-motion ki | `Table/RoomDust.tsx` + BlackjackTable.css |
+| 10 | Élő asztal: VERA (AI szomszéd, reagál: feszült felfedés / win / lose / blackjack) + RESERVED ülés, ≥900 px | `Table/NeighborSeats.tsx/.css` |
+| 03 | Sarok-peek: szoros felfedésnél a hole card sarka felfelé hajlik a lift alatt | `Card/Card.css` (`.card-flip__back::after`), `Card/Hand.test.tsx` |
+| 07 | NO MORE BETS fizikai fény-sáv a pult tetején (PLACE YOUR BETS / NO MORE BETS / INSURANCE? / GOOD LUCK) + blackjack marquee-izzók | `UI/LightBar.tsx/.css`, `GameResult.css` |
+
+**Élő ellenőrzés (IAB, 4174-es preview):** 0 console hiba; teljes kör: tét → osztás alatt `light-bar--lit` + `casino-room--dealing` → STAND → `casino-room--reveal` + VERA „Hold your breath…” → WIN badge + „Nice hit!”. Szoba-váltás: `data-theme=monte` + felt/rail computed színek monte-palettára váltanak, localStorage perzisztál. Az első (main) képernyőkép vizuálisan rendben (asztal, osztó, szomszédok, fény-sáv); a téma-váltás utáni screenshotok IAB-cső-timeoutba futottak — környezeti jelenség, a lap állapota DOM-ból igazolva.
+
+**Nem futtatható:** e2e + measure_live (sandboxban nincs bundle-ölt Chromium, rendszer-Chrome worker SIGABRT) — örökölt korlát.
+
+**Javasolt commit-bontás (a 2. kör 09/11/12-ével együtt vagy külön):**
+```
+ui: zseton-ív — parabola-dobás, pörgetés, landoló koccanás (13)
+feat(ui): szobák — [data-theme] paletták + reverb-párok + ROOM választó (14)
+ui: por a fénykúpban — hangulat-követő canvas-réteg (01)
+ui: élő asztal — AI szomszéd + RESERVED ülés reakciókkal (10)
+ui: hole-card sarok-peek + NO MORE BETS fény-sáv + marquee-izzók (03, 07)
+```
+(A 2. kör 09/11/12 munkája: `ui: fény-rendező, fólia-hátlap, osztó lip-sync`.)
+
+---
+
+## 9. Tömeg-reakció + kamera-maradékok — 4. kör (2026-11-13, ZCode GLM-5.3)
+
+**Feladat:** Tibor választása a 3. kör utáni kínálatból.
+
+**Kapuk:** ESLint 0 · tsc 0 · **393/393 Vitest** (18 új) · `./quality_gate.sh` **PASS** — 97,38% lines / 96,49% functions · build OK.
+
+| Terület | Mi változott | Fájlok |
+|---|---|---|
+| Tömeg-hang | 4 szintetizált szólam (murmur / cheer / groan / ooh) barna+fehér zajból és oszcillátorokból; a `Howler.masterGain`-re csatlakoznak → fő hangerő, mute, szoba-reverb mind öröklődik; `soundManager.ts` érintetlen | `hooks/crowdSynth.ts` + teszt |
+| Esemény-rendezés | Tiszta átmenet-leképezés: eredmény (blackjack/win→cheer, mind lose→groan, push→csend) > feszült felfedés eleje→murmur > játék közbeni bust→ooh; némítva minden elnémul | `hooks/useCrowdReactions.ts` + teszt |
+| Kamera | Bust-kamera-rázás (450 ms, transform-only, reduced-motion ki) — játékos ÉS osztó bustján; repülő lap `rotateX`-hajlása | `BlackjackTable.css/.tsx`, `Card/Hand.tsx` |
+
+**Élő ellenőrzés (IAB):** MutationObserver-rel bizonyítva — vesztes körben kétszer ráz a kamera (játékos bust + osztó bedobja); a hang útja fut, de az IAB autoplay-szabálya miatt ott nem hallható (unit-tesztek fedik a lejátszást).
+
+**Javasolt commit:** `feat(sound): szintetizált tömeg-reakció (murmur/cheer/groan/ooh) + bust kamera-rázás + lap-hajlás (4. kör)`
+
+---
+
+## 10. Session-meta csomag — 5. kör (2026-11-13, ZCode GLM-5.3)
+
+**Feladat:** Tibor: „folytasd, nyűgözz le” — a maradék kínálatból a session-meta csomag.
+
+**Kapuk:** ESLint 0 · tsc 0 · **417/417 Vitest** (24 új) · `./quality_gate.sh` **PASS** — 97,27% lines / 95,16% functions · build OK.
+
+| Terület | Mi változott | Fájlok |
+|---|---|---|
+| Kör-napló | Elmúlt 12 kör jelei (W/L/P/BJ) + nettó a pulton | `hooks/useRoundLedger.ts`, `UI/SessionLedger.tsx/.css` |
+| Bankroll-gráf | SVG sparkline a session egyenleg-görbéjéből | `SessionLedger` (`sparkPoints` tiszta fv.) |
+| Szabálykártya | Teljes basic-strategy tábla (HARD/SOFT/PAIRS, 280 cella) a COACH-dal közös chart-logikából; CARD chip nyitja, ESC/backdrop zárja | `logic/strategyChart.ts`, `UI/StrategyCard.tsx/.css`, `strategy.ts` (3 fv. export) |
+| Comps + ticket | Tétvolumen-alapú comps-szint (BRONZE→PLATINUM) mérővel; CASH OUT chip → kinyomtatódó TITO-ticket | `useRoundLedger` (COMP_TIERS, compsTier), `UI/CashOutTicket.tsx/.css` |
+
+**Élő ellenőrzés (IAB):** kártya 3 szekció/280 cella + ESC-zár; ticket $5 000 egyenleggel; egy nyert kör után W-jel, +$25 nettó, BRONZE szint, sparkline a DOM-ban.
+
+**Javasolt commit:** `feat(ui): session-meta — kör-napló, bankroll-sparkline, szabálykártya, comps + TITO-ticket (5. kör)`

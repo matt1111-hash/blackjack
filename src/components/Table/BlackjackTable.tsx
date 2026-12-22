@@ -1,10 +1,14 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '../../store/gameStore';
 import { SHOE_DECKS } from '../../store/gameHelpers';
 import { useGameSounds } from '../../hooks/soundHelpers';
+import { useCrowdReactions } from '../../hooks/useCrowdReactions';
+import { useRoundLedger } from '../../hooks/useRoundLedger';
+import { useSpeechPulse } from '../../hooks/useSpeechPulse';
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
+import { useRoomTheme } from '../../hooks/useRoomTheme';
 import { useSessionStats } from '../../hooks/useSessionStats';
 import { useStrategyCoach } from '../../hooks/useStrategyCoach';
 import { useTableGestures } from '../../hooks/useTableGestures';
@@ -19,8 +23,11 @@ import { PlayerArea } from './PlayerArea';
 import { Shoe } from './Shoe';
 import { TableConsole } from './TableConsole';
 import { TableMarkings } from './TableMarkings';
+import { NeighborSeats } from './NeighborSeats';
+import { RoomDust } from './RoomDust';
 import { useBlackjackActions } from './useBlackjackActions';
 import { useDealerCommentary } from './useDealerCommentary';
+import { useLightDirector } from './useLightDirector';
 import { useTableDirector } from './useTableDirector';
 import { DealerFigure } from '../Avatar/DealerFigure';
 import { DealerSpeech } from '../Avatar/DealerSpeech';
@@ -61,10 +68,29 @@ export function BlackjackTable() {
 
   const director = useTableDirector({ phase, playerHands, dealerHand, sounds, speed });
   const { choreographyDone } = director;
+  const roomMood = useLightDirector({
+    tense: director.tense,
+    revealing: director.revealing,
+    dealing: director.dealing,
+  });
+  const room = useRoomTheme();
   const settledResults = choreographyDone ? roundResults : null;
 
+  // A szomszéd erre reagál (10): a legerősebb kimenet nyer.
+  const neighborOutcome = settledResults?.some((result) => result.result === 'blackjack')
+    ? 'blackjack'
+    : settledResults?.some((result) => result.result === 'win')
+      ? 'win'
+      : settledResults?.some((result) => result.result === 'lose')
+        ? 'lose'
+        : settledResults
+          ? 'push'
+          : null;
+
   const session = useSessionStats(roundResults, playerHands);
+  const ledger = useRoundLedger(roundResults, playerHands, balance);
   const coach = useStrategyCoach(readSnapshot);
+  const [cardOpen, setCardOpen] = useState(false);
   const actions = useBlackjackActions({ sounds, phase, currentBet, balance, choreographyDone, error, roundResults });
 
   const activeHand = playerHands[activeHandIndex];
@@ -121,16 +147,35 @@ export function BlackjackTable() {
     reshuffled: actions.reshuffled,
     muted: sounds.isMuted ?? false,
   });
+  const speaking = useSpeechPulse(dealer.line);
+
+  // A terem tömegének reagálása: moraj → ujjongás/sajnálat, bust-nál kamera-rázás.
+  const crowd = useCrowdReactions({
+    tense: director.tense,
+    revealing: director.revealing,
+    results: settledResults,
+    bustedCount: playerHands.filter((hand) => hand.isBusted).length,
+    dealerBusted: Boolean(dealerHand.isBusted && director.holeRevealed),
+    muted: sounds.isMuted ?? false,
+  });
 
   const cardsInPlay = playerHands.reduce((sum, hand) => sum + hand.cards.length, 0) + dealerHand.cards.length;
   const discarded = Math.max(0, TOTAL_SHOE_CARDS - shoeRemaining - cardsInPlay);
   const betOnTable = playerHands.length > 0 ? playerHands.reduce((sum, hand) => sum + hand.bet, 0) : currentBet;
 
   return (
-    <div className={`casino-room ${director.tense && director.revealing ? 'casino-room--hushed' : ''}`}>
+    <div className={`casino-room casino-room--${roomMood} ${crowd.shake ? 'casino-room--shake' : ''}`}>
       <div className="casino-room__table">
+        <div className="room-letterbox" aria-hidden="true" />
+        <div className="room-glow" aria-hidden="true" />
+        <RoomDust mood={roomMood} reducedMotion={reducedMotion} />
         <div className="table-frame">
-          <DealerFigure name={DEALER_NAME} dealing={director.dealing} revealing={director.revealing} />
+          <DealerFigure
+            name={DEALER_NAME}
+            dealing={director.dealing}
+            revealing={director.revealing}
+            speaking={speaking}
+          />
 
           {/* Az asztal teste: egyetlen döntött réteg (rail + félhold-filc + nyomat). */}
           <div className="table-frame__stage" aria-hidden="true">
@@ -170,6 +215,8 @@ export function BlackjackTable() {
             </div>
 
             <CoachToast feedback={coach.feedback} />
+
+            <NeighborSeats tense={director.tense} revealing={director.revealing} outcome={neighborOutcome} />
 
             {phase === 'insurance' && choreographyDone && (
               <InsuranceDialog
@@ -230,6 +277,11 @@ export function BlackjackTable() {
           onToggleSpeed: pace.toggle,
           voiceEnabled: dealer.voiceOn,
           onToggleVoice: dealer.toggleVoice,
+          roomThemeLabel: room.label,
+          onCycleRoomTheme: room.cycle,
+          ledger,
+          cardOpen,
+          onToggleCard: () => setCardOpen((open) => !open),
         }}
       />
     </div>

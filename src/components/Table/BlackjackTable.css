@@ -31,8 +31,101 @@
   transition: background 0.6s ease;
 }
 
-.casino-room--hushed::after {
+.casino-room--reveal::after {
   background: radial-gradient(ellipse 80% 70% at 50% 30%, transparent 40%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+/* Fény-rendezés (09): a terem a játék tempójára lélegzik. A fény a stage és az
+   osztó fölött ül, de a kártyák (z-index 10) alatt marad. */
+.room-glow {
+  position: absolute;
+  inset: -6% -4% 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 30% at 50% 16%, rgba(255, 238, 205, 0.2), transparent 70%),
+    radial-gradient(ellipse 64% 44% at 50% 46%, rgba(255, 206, 148, 0.1), transparent 74%);
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  transition:
+    opacity 0.9s ease,
+    transform 1.2s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.casino-room--dealing .room-glow {
+  opacity: 0.8;
+}
+
+.casino-room--reveal .room-glow {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+/* Porszemek a fénykúpban (01): a glow és a kártyák közötti canvas-réteg. */
+.room-dust {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Bust-rázás (kamera-maradék): a kamera megremeg, amikor egy kéz bedobja a
+   tétet, vagy az osztó bust-ra megy. Csak transform — GPU-barát. */
+.casino-room--shake .table-frame {
+  animation: room-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes room-shake {
+  10%,
+  90% {
+    transform: translate(-2px, 1px);
+  }
+  20%,
+  80% {
+    transform: translate(3px, -2px);
+  }
+  30%,
+  50%,
+  70% {
+    transform: translate(-4px, 2px);
+  }
+  40%,
+  60% {
+    transform: translate(4px, -1px);
+  }
+}
+
+/* Filmszalag: a feszült felfedés pillanatára beszűkül a látvány. */
+.room-letterbox {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.room-letterbox::before,
+.room-letterbox::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: linear-gradient(180deg, #050403 0%, rgba(5, 4, 3, 0.92) 100%);
+  transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.room-letterbox::before {
+  top: 0;
+}
+
+.room-letterbox::after {
+  bottom: 0;
+  background: linear-gradient(0deg, #050403 0%, rgba(5, 4, 3, 0.92) 100%);
+}
+
+.casino-room--reveal .room-letterbox::before,
+.casino-room--reveal .room-letterbox::after {
+  height: clamp(22px, 4.2vh, 52px);
 }
 
 .casino-room__table {
@@ -50,6 +143,14 @@
   position: relative;
   width: min(1120px, 100%);
   height: 100%;
+  transform-origin: 50% 38%;
+  transition: transform 1.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+/* Kamera: feszült felfedésnél finoman ráközelít az asztalra. */
+.casino-room--reveal .table-frame {
+  transform: scale(1.045) translateY(-0.8%);
 }
 
 /* --- Az asztal teste --- */
@@ -215,5 +316,40 @@
     padding: 0 2%;
     transform: scale(0.8);
     transform-origin: 50% 0;
+  }
+
+  .casino-room--reveal .table-frame {
+    transform: scale(1.02) translateY(-4px);
+  }
+
+  .casino-room--reveal .room-letterbox::before,
+  .casino-room--reveal .room-letterbox::after {
+    height: clamp(16px, 3.4vh, 34px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-frame,
+  .room-glow,
+  .room-letterbox::before,
+  .room-letterbox::after {
+    transition: none;
+  }
+
+  .casino-room--shake .table-frame {
+    animation: none;
+  }
+
+  .casino-room--reveal .table-frame {
+    transform: none;
+  }
+
+  .casino-room--reveal .room-glow {
+    transform: none;
+  }
+
+  .casino-room--reveal .room-letterbox::before,
+  .casino-room--reveal .room-letterbox::after {
+    height: 0;
   }
 }
