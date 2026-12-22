@@ -1,0 +1,124 @@
+/* Élő asztal (10): ülő-társak a félhold szélein — csak dekoráció.
+   A mobiltól eltűnnek; sosem takarják a lapokat és a tétet. */
+.neighbor-seats {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .neighbor-seats {
+    display: block;
+  }
+}
+
+.neighbor {
+  position: absolute;
+  bottom: 4%;
+  width: 108px;
+  text-align: center;
+}
+
+.neighbor--player {
+  left: 1.5%;
+}
+
+.neighbor--reserved {
+  right: 1.5%;
+}
+
+.neighbor__avatar {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 7px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, var(--steel-700), var(--steel-900));
+  border: 2px solid var(--brass-line);
+  box-shadow: var(--elev-chip);
+}
+
+.neighbor__initial {
+  font-family: var(--disp, Georgia, serif);
+  font-size: 24px;
+  color: var(--brass-200);
+}
+
+.neighbor__avatar--reserved {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--muted-text);
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+}
+
+.neighbor__chips {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-bottom: 7px;
+}
+
+.neighbor__chip {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 240, 230, 0.75);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.neighbor__chip--5 {
+  background: #c0392b;
+}
+
+.neighbor__chip--25 {
+  background: #1e8449;
+}
+
+.neighbor__plaque {
+  display: inline-block;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--muted-text);
+  border: 1px dashed var(--brass-line);
+  border-radius: 6px;
+  padding: 3px 8px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* Reakció-buborék: csak üres szövegnél üres tér — nem rezervál layoutot. */
+.neighbor__bubble {
+  min-height: 20px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #1a1a1a;
+  background: #f5ead9;
+  border-radius: 10px;
+  padding: 0;
+  max-width: 130px;
+  margin-left: auto;
+  margin-right: auto;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    padding 0.25s ease;
+}
+
+.neighbor--talking .neighbor__bubble {
+  opacity: 1;
+  transform: translateY(0);
+  padding: 4px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neighbor__bubble {
+    transition: none;
+  }
+}

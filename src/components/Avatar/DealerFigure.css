@@ -97,6 +97,23 @@
   stroke: var(--dealer-lip);
   stroke-width: 2.4;
   stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+/* Beszéd: a száj vonala gyorsan nyílik-csukódik — a hanghoz kapcsolt pulzus. */
+.dealer-head__mouth--speaking {
+  animation: dealer-talk 0.32s ease-in-out infinite;
+}
+
+@keyframes dealer-talk {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.22);
+  }
 }
 
 .dealer-head__light {
@@ -230,6 +247,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dealer-head__eyes,
+  .dealer-head__mouth--speaking,
   .dealer-torso,
   .dealer-hands--dealing .dealer-hands__hand--right {
     animation: none;

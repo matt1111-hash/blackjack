@@ -7,6 +7,8 @@ interface DealerFigureProps {
   dealing: boolean;
   /** Felfedéskor a kéz a hole cardhoz nyúl, a tekintet az asztalra esik. */
   revealing: boolean;
+  /** Beszéd közben a száj mozog (11 — lip-sync a neurális hanghoz). */
+  speaking?: boolean;
 }
 
 /**
@@ -14,7 +16,7 @@ interface DealerFigureProps {
  * Visszafogott, arányos rajz (nem rajzfilm-figura): pislog, és a játék
  * menetét követi a tekintetével — osztáskor a shoe felé, felfedéskor a lapra.
  */
-export function DealerFigure({ name, dealing, revealing }: DealerFigureProps) {
+export function DealerFigure({ name, dealing, revealing, speaking = false }: DealerFigureProps) {
   const gaze = dealing ? 'dealer-torso--to-shoe' : revealing ? 'dealer-torso--to-table' : '';
   const handState = dealing ? 'dealer-hands--dealing' : revealing ? 'dealer-hands--revealing' : '';
 
@@ -62,7 +64,10 @@ export function DealerFigure({ name, dealing, revealing }: DealerFigureProps) {
             </g>
           </g>
           <path className="dealer-head__nose" d="M160 60 L156 78 Q160 81 165 78" />
-          <path className="dealer-head__mouth" d="M148 92 Q160 97 172 92" />
+          <path
+            className={`dealer-head__mouth ${speaking ? 'dealer-head__mouth--speaking' : ''}`}
+            d="M148 92 Q160 97 172 92"
+          />
           <ellipse className="dealer-head__light" cx="156" cy="30" rx="18" ry="8" />
         </g>
 

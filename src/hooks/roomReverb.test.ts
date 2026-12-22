@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildImpulseChannel, ensureRoomReverb, mulberry32, REVERB_PREDELAY, REVERB_WET } from './roomReverb';
+import {
+  applyRoomAcoustics,
+  buildImpulseChannel,
+  ensureRoomReverb,
+  mulberry32,
+  REVERB_PREDELAY,
+  REVERB_WET,
+  ROOM_ACOUSTICS,
+} from './roomReverb';
 
 function fakeContext() {
   const node = () => ({ connect: vi.fn() });
@@ -55,5 +63,37 @@ describe('ensureRoomReverb', () => {
     expect(convolver.connect).toHaveBeenCalledWith(gain);
     expect(gain.connect).toHaveBeenCalledWith(ctx.destination);
     expect(gain.gain.value).toBe(REVERB_WET);
+  });
+});
+
+describe('applyRoomAcoustics', () => {
+  it('returns false without a context', () => {
+    expect(applyRoomAcoustics({}, 'vip')).toBe(false);
+  });
+
+  it('wires with the requested preset when nothing is wired yet', () => {
+    const { ctx, gain } = fakeContext();
+    const masterGain = { connect: vi.fn() };
+    const host = { ctx: ctx as unknown as AudioContext, masterGain: masterGain as unknown as GainNode };
+
+    expect(applyRoomAcoustics(host, 'monte')).toBe(true);
+    expect(gain.gain.value).toBe(ROOM_ACOUSTICS.monte.wet);
+  });
+
+  it('swaps impulse and wet level on the already-wired chain, once per room', () => {
+    const { ctx, gain, convolver } = fakeContext();
+    const masterGain = { connect: vi.fn() };
+    const host = { ctx: ctx as unknown as AudioContext, masterGain: masterGain as unknown as GainNode };
+    ensureRoomReverb(host);
+
+    const firstBuffer = convolver.buffer;
+    expect(applyRoomAcoustics(host, 'vip')).toBe(true);
+    expect(convolver.buffer).not.toBe(firstBuffer);
+    expect(gain.gain.value).toBe(ROOM_ACOUSTICS.vip.wet);
+    expect(masterGain.connect).toHaveBeenCalledTimes(1);
+
+    const vipBuffer = convolver.buffer;
+    expect(applyRoomAcoustics(host, 'vip')).toBe(true);
+    expect(convolver.buffer).toBe(vipBuffer);
   });
 });

@@ -173,3 +173,69 @@
   --chip-text: #ffffff;
   --chip-spot: #f5f0e6;
 }
+
+/* =====================================================================
+   SZOBÁK (14) — egy data-theme váltás, a teljes terem átszabva.
+   Csak a paletta-tokenek íródnak felül; a komponens-CSS-ek érintetlenek.
+   Az akusztika párja: ROOM_ACOUSTICS (hooks/roomReverb.ts).
+   ===================================================================== */
+[data-theme='monte'] {
+  /* Monte Carlo: krém-arany filc, mély tölgy rail, langymeleg fény. */
+  --room-950: #100d08;
+  --room-900: #191309;
+  --room-700: #2b2213;
+  --room-carpet-line: rgba(122, 74, 18, 0.06);
+  --room-light: rgba(255, 240, 205, 0.12);
+  --felt-900: #a8874a;
+  --felt-700: #c9a86a;
+  --felt-500: #e6cf9f;
+  --felt-300: #f3e2c0;
+  --felt-inner-line: rgba(122, 74, 18, 0.35);
+  --rail-900: #4a3416;
+  --rail-700: #7a5a2a;
+  --rail-500: #9a743a;
+  --rail-glint: rgba(255, 235, 190, 0.35);
+  --rail-stitch: rgba(90, 60, 20, 0.45);
+}
+
+[data-theme='vegas'] {
+  /* Vegas: éjfekete filc neon-kék fényben, acél rail, hűvös reflexek. */
+  --room-950: #060a12;
+  --room-900: #0a101c;
+  --room-700: #14203a;
+  --room-carpet-line: rgba(34, 211, 238, 0.05);
+  --room-light: rgba(190, 235, 255, 0.1);
+  --felt-900: #071a30;
+  --felt-700: #0a2038;
+  --felt-500: #0d2c4a;
+  --felt-300: #1d4e77;
+  --felt-inner-line: rgba(34, 211, 238, 0.28);
+  --rail-900: #10161f;
+  --rail-700: #1d2836;
+  --rail-500: #2c3a4c;
+  --rail-glint: rgba(170, 220, 255, 0.28);
+  --rail-stitch: rgba(140, 190, 230, 0.3);
+  --gold-300: #a5f3fc;
+  --gold-400: #22d3ee;
+  --gold-600: #0e7490;
+  --gold-glow: rgba(34, 211, 238, 0.25);
+}
+
+[data-theme='vip'] {
+  /* VIP salon: vörös filc, fekete lakkozott rail, gyertyafény. */
+  --room-950: #0d0505;
+  --room-900: #150808;
+  --room-700: #27100f;
+  --room-carpet-line: rgba(252, 211, 77, 0.04);
+  --room-light: rgba(255, 215, 175, 0.09);
+  --felt-900: #380d0d;
+  --felt-700: #5a1616;
+  --felt-500: #7a1f1f;
+  --felt-300: #a02c2c;
+  --felt-inner-line: rgba(252, 211, 77, 0.22);
+  --rail-900: #200606;
+  --rail-700: #3a0d0d;
+  --rail-500: #5a1c1c;
+  --rail-glint: rgba(255, 200, 170, 0.26);
+  --rail-stitch: rgba(252, 211, 77, 0.28);
+}

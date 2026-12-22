@@ -111,11 +111,53 @@
   position: absolute;
   inset: calc(var(--card-w) * 0.06);
   border-radius: calc(var(--card-w) * 0.04);
+  overflow: hidden;
   background:
     repeating-linear-gradient(45deg, transparent 0 5px, rgba(201, 161, 74, 0.22) 5px 6px),
     repeating-linear-gradient(-45deg, transparent 0 5px, rgba(201, 161, 74, 0.22) 5px 6px),
     radial-gradient(ellipse at 50% 40%, var(--card-back-700), var(--card-back-900));
-  box-shadow: inset 0 0 0 1px rgba(201, 161, 74, 0.55);
+  box-shadow:
+    inset 0 0 0 1px rgba(201, 161, 74, 0.55),
+    inset 0 0 26px rgba(255, 236, 190, 0.1);
+}
+
+/* Fólia-speculár a bordó hátlapon: a lap megérkezésekor végigfut rajta a fény. */
+.card__pattern::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 246, 214, 0.16) 43%,
+    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 246, 214, 0.16) 57%,
+    transparent 70%
+  );
+  background-size: 300% 100%;
+  background-position: 140% 0;
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: card-foil-sweep 1.5s cubic-bezier(0.2, 0.6, 0.2, 1) 0.12s 1 both;
+}
+
+@keyframes card-foil-sweep {
+  0% {
+    background-position: 140% 0;
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    background-position: -40% 0;
+    opacity: 0;
+  }
 }
 
 .card__pattern::after {
@@ -128,4 +170,42 @@
   transform: translate(-50%, -50%) rotate(45deg);
   border: 1.5px solid rgba(201, 161, 74, 0.7);
   background: var(--card-back-900);
+}
+
+/* 03 — Sarok-peek: szoros felfedésnél az osztó a hole card sarkát hajtja fel,
+   mielőtt jönne a teljes fordítás — a „peek” rituálé. A hátrahajló sarok
+   a laptermészetet (fehér lakk) mutatja, mintegy alóla kilógva. */
+.card-flip__back::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  height: 26%;
+  background: linear-gradient(135deg, var(--card-face-hi) 0%, var(--card-face) 45%, var(--card-back-line) 100%);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  transform-origin: 100% 100%;
+  transform: rotate(0deg);
+  opacity: 0;
+  box-shadow: -6px -6px 12px rgba(0, 0, 0, 0.35);
+  transition:
+    transform 0.5s cubic-bezier(0.5, 0.05, 0.2, 1),
+    opacity 0.25s ease;
+  z-index: 3;
+}
+
+.hand__lift--up .card-flip__back::after {
+  transform: rotate(-34deg) translate(-4%, -8%);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card__pattern::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  .card-flip__back::after {
+    transition: none;
+  }
 }

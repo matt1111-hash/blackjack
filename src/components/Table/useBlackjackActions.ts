@@ -30,7 +30,14 @@ export interface TableActionInputs {
 
 const RESULT_SOUND_DELAY_MS = 500;
 
+/** A zseton-ív landolásának koccanása (13): az első zseton ~0,5 s után ül le. */
+const CHIP_LAND_MS = 480;
+
 const SHOE_TOTAL_CARDS = 312;
+
+function scheduleLandingClink(sounds: TableSoundPlayers): void {
+  window.setTimeout(() => sounds.playChipStack?.(), CHIP_LAND_MS);
+}
 
 /**
  * Az asztal összes felhasználói akciója és hang-effektje egy helyen:
@@ -132,7 +139,7 @@ export function useBlackjackActions(inputs: TableActionInputs) {
   const handlePlaceBet = useCallback(
     (amount: ChipValue) => {
       sounds.playChipDrop?.();
-      sounds.playChipStack?.();
+      scheduleLandingClink(sounds);
       placeBet(amount);
     },
     [sounds, placeBet],
@@ -141,14 +148,14 @@ export function useBlackjackActions(inputs: TableActionInputs) {
   const handleDoubleBet = useCallback(() => {
     if (currentBet <= 0 || balance < currentBet) return;
     sounds.playChipDrop?.();
-    sounds.playChipStack?.();
+    scheduleLandingClink(sounds);
     placeBet(currentBet);
   }, [currentBet, balance, sounds, placeBet]);
 
   const handleRebet = useCallback(() => {
     if (currentBet !== 0 || lastBet <= 0 || balance < lastBet) return;
     sounds.playChipDrop?.();
-    sounds.playChipStack?.();
+    scheduleLandingClink(sounds);
     placeBet(lastBet);
   }, [currentBet, lastBet, balance, sounds, placeBet]);
 
@@ -183,6 +190,7 @@ export function useBlackjackActions(inputs: TableActionInputs) {
     handleNewRound();
     if (bet <= 0 || useGameStore.getState().balance < bet) return;
     sounds.playChipDrop?.();
+    scheduleLandingClink(sounds);
     placeBet(bet);
     sounds.playDealStart?.();
     deal();
